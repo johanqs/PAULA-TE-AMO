@@ -1,0 +1,262 @@
+<html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>San Valentín 💘</title>
+
+<style>
+:root{
+  --bg1:#ff5f9e;
+  --bg2:#ffb3d9;
+  --card:#ffffffee;
+  --yes:#ff2d7a;
+  --no:#7a5c6b;
+  --text:#2b1b24;
+}
+
+*{ box-sizing:border-box; }
+
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family: system-ui, Arial, sans-serif;
+  background: linear-gradient(135deg,var(--bg1),var(--bg2));
+  overflow:hidden;
+}
+
+.card{
+  background:var(--card);
+  border-radius:25px;
+  padding:30px 25px;
+  width:90%;
+  max-width:480px;
+  text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.2);
+}
+
+.emoji{ font-size:48px; }
+h1{ color:#ff2d7a; margin-bottom:10px; }
+p{ margin:5px 0; }
+
+.buttons{
+  margin-top:25px;
+  position:relative;
+  height:110px;
+}
+
+button{
+  border:none;
+  border-radius:50px;
+  padding:14px 22px;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 8px 20px rgba(0,0,0,.2);
+  transition:.2s;
+}
+
+#yesBtn{
+  background:#ff2d7a;
+  color:white;
+}
+
+#noBtn{
+  background:#7a5c6b;
+  color:white;
+  position:absolute;
+  left:55%;
+  top:0;
+}
+
+.hint{
+  margin-top:15px;
+  font-size:14px;
+  opacity:.75;
+}
+
+.final{ display:none; }
+
+.details{
+  background:rgba(255,45,122,.08);
+  border:1px dashed #ff2d7a;
+  border-radius:15px;
+  padding:15px;
+  margin-top:15px;
+  line-height:1.6;
+}
+
+.love{
+  margin-top:20px;
+  color:#b3124a;
+  font-weight:bold;
+  font-size:16px;
+  line-height:1.45;
+}
+
+canvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="card">
+
+<!-- PANTALLA 1 -->
+<div id="screen1">
+
+  <div class="emoji">💘</div>
+  <h1>¿Querés ser mi San Valentín?</h1>
+  <p>Decime que sí y te prometo una cita inolvidable 😍</p>
+
+  <div class="buttons" id="btnArea">
+    <button id="yesBtn">Sí 💖</button>
+    <button id="noBtn">No 🙈</button>
+  </div>
+
+  <div class="hint" id="hint">
+    Tip: cada NO hace que el SÍ sea más grande 😏
+  </div>
+
+</div>
+
+<!-- PANTALLA 2 -->
+<div id="screen2" class="final">
+
+  <div class="emoji">🥰</div>
+  <h1>¡Felicidades!</h1>
+
+  <div class="details">
+    📍 <b>AndiamoLa</b><br>
+    📅 <b>Jueves 19</b><br>
+    ⏰ <b>7:00 p.m.</b>
+  </div>
+
+  <div class="love">
+    Te amo, eres lo mejor que me ha pasado, estoy completamente enamorado de
+    Mary Paula Barquero Ramírez y le doy infinitas gracias a Dios por haber
+    coincidido contigo ❤️
+    <br><br>
+    Nuestra cita será en <b>AndiamoLa</b>, este <b>jueves 19</b> a las <b>7:00 p.m.</b> 💕
+  </div>
+
+</div>
+
+</div>
+
+<script>
+const yesBtn = document.getElementById("yesBtn");
+const noBtn  = document.getElementById("noBtn");
+const btnArea = document.getElementById("btnArea");
+const hint = document.getElementById("hint");
+
+const screen1 = document.getElementById("screen1");
+const screen2 = document.getElementById("screen2");
+
+let yesScale = 1;
+let noClicks = 0;
+
+// FRASES GRACIOSAS
+const funnyPhrases = [
+  "¿En serio pusiste NO? 😳",
+  "Daleeee… no seas así 🙈💖",
+  "Ese NO suena sospechosamente a SÍ 😏",
+  "Te vi dudar… 😌",
+  "Ya casi caés 😂💘",
+  "Aceptalo, me amás 😎❤️",
+  "Eso fue un NO nervioso 😜",
+  "No te hagás la difícil 😏",
+  "Mi amor… tocá SÍ 😭💖",
+  "Ok, pero yo no me rindo 😌🔥"
+];
+
+// BOTÓN NO
+noBtn.addEventListener("click", ()=>{
+
+  noClicks++;
+
+  // crecer botón sí
+  yesScale = Math.min(yesScale + 0.2, 3);
+  yesBtn.style.transform = `scale(${yesScale})`;
+
+  // mover botón no
+  const areaRect = btnArea.getBoundingClientRect();
+  const noRect = noBtn.getBoundingClientRect();
+
+  btnArea.style.minHeight = "100px";
+
+  const maxX = Math.max(0, areaRect.width - noRect.width);
+  const maxY = Math.max(0, areaRect.height - noRect.height);
+
+  noBtn.style.left = Math.random()*maxX + "px";
+  noBtn.style.top  = Math.random()*maxY + "px";
+
+  // frase graciosa
+  hint.textContent = funnyPhrases[noClicks % funnyPhrases.length];
+});
+
+// BOTÓN SÍ
+yesBtn.addEventListener("click", ()=>{
+  screen1.style.display = "none";
+  screen2.style.display = "block";
+  launchConfetti();
+});
+
+// CONFETI
+function launchConfetti(){
+  const canvas = document.getElementById("confetti");
+  const ctx = canvas.getContext("2d");
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let pieces = [];
+  for(let i=0;i<150;i++){
+    pieces.push({
+      x:Math.random()*canvas.width,
+      y:-20,
+      w:6+Math.random()*6,
+      h:10+Math.random()*10,
+      vy:2+Math.random()*4,
+      vx:-1+Math.random()*2,
+      r:Math.random()*Math.PI,
+      vr:-0.1+Math.random()*0.2,
+      c:["#ff2d7a","#ff5f9e","#ffd1e6","#fff"][Math.floor(Math.random()*4)]
+    });
+  }
+
+  let frame=0;
+  function anim(){
+    frame++;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    pieces.forEach(p=>{
+      p.x+=p.vx;
+      p.y+=p.vy;
+      p.r+=p.vr;
+
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.r);
+      ctx.fillStyle=p.c;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+
+    if(frame<220) requestAnimationFrame(anim);
+  }
+  anim();
+}
+</script>
+
+</body>
+</html>
